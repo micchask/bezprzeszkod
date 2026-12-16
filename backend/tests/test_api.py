@@ -20,7 +20,7 @@ def test_places_have_provenance(client):
 def test_route_mock(client):
     body = {
         "origin": {"lat": 50.0617, "lon": 19.9373},
-        "destination": {"lat": 50.0672, "lon": 19.9450},
+        "destination": {"lat": 50.0800, "lon": 19.9450},
         "preferences": {"profile": "stroller"},
     }
     r = client.post("/api/routes", json=body)
