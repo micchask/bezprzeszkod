@@ -30,12 +30,20 @@ export function PlaceIcon({
   kind,
   access,
   size = 32,
+  color,
 }: {
   kind: PlaceKind
-  access: Access
+  access: Access | null
   size?: number
+  color?: string
 }) {
-  return <SvgImg svg={placeIconSvg(kind, access, size)} size={size} className="place-access-icon" />
+  return (
+    <SvgImg
+      svg={placeIconSvg(kind, access, size, color)}
+      size={size}
+      className="place-access-icon"
+    />
+  )
 }
 
 /** Kwadrat rodzaju bez dostępności - w legendzie. */

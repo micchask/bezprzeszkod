@@ -7,6 +7,7 @@ export const LIST_TITLE: Record<ListKind, string> = {
   institutions: 'Instytucje publiczne',
   events: 'Wydarzenia',
   gaps: 'Braki danych',
+  mine: 'Moje Miejsca',
 }
 
 const TITLE: Record<Exclude<PanelState['kind'], 'list'>, string> = {

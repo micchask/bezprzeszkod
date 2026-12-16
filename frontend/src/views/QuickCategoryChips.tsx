@@ -7,6 +7,7 @@ import {
   BuildingIcon,
   CoffeeIcon,
   MegaphoneIcon,
+  PinIcon,
   StairsIcon,
   ToiletIcon,
 } from '../components/icons'
@@ -22,7 +23,8 @@ const QUICK_CATEGORIES: { id: LayerId; label: string; Icon: IconComponent }[] = 
 ]
 
 export function QuickCategoryChips() {
-  const [{ layers, mapBbox }, dispatch] = useApp()
+  const [{ layers, mapBbox, panel }, dispatch] = useApp()
+  const mineOpen = panel.kind === 'list' && panel.list === 'mine'
   const data = useAppData()
   const counts = layerCounts(data, mapBbox)
 
@@ -51,6 +53,20 @@ export function QuickCategoryChips() {
           </button>
         )
       })}
+      <button
+        type="button"
+        className="quick-chip"
+        aria-pressed={mineOpen}
+        onClick={() =>
+          dispatch({
+            type: 'openPanel',
+            panel: mineOpen ? { kind: 'explore' } : { kind: 'list', list: 'mine' },
+          })
+        }
+      >
+        <PinIcon size={16} />
+        Moje Miejsca
+      </button>
     </fieldset>
   )
 }

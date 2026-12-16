@@ -25,6 +25,8 @@ function isPhone(): boolean {
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, undefined, () => ({
     ...initialState(loadSaved(browserStorage())),
+    // Każde otwarcie strony zaczyna się od ekranu wyboru profilu
+    profile: null,
     // Na telefonie dolny panel startuje zwinięty - najpierw widać mapę
     sidebarOpen: !isPhone(),
   }))

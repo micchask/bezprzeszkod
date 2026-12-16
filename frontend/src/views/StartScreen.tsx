@@ -1,6 +1,6 @@
 // Ekran powitalny (plan §5.1): pełny ekran, gdy w przeglądarce nie ma zapisanego profilu.
 // Wybór kafelka + „Kontynuuj”; Esc = „Gość”. Profil zmienia się później chipem w pasku wyszukiwania.
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { useApp } from '../app/context'
 import { MODE_META, MODE_ORDER } from '../app/modeMeta'
 import type { ProfileId } from '../app/state'
@@ -21,11 +21,29 @@ export function StartScreen() {
   return <StartDialog onChoose={choose} />
 }
 
+const PHONE_QUERY = '(max-width: 768px)'
+
+/** Czy ekran ma szerokość telefonu - reaguje też na zwężanie okna. */
+function usePhone(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia?.(PHONE_QUERY)
+      media?.addEventListener('change', onChange)
+      return () => media?.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia?.(PHONE_QUERY).matches ?? false,
+  )
+}
+
 export function StartDialog({ onChoose }: { onChoose: (id: ProfileId) => void }) {
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [selected, setSelected] = useState<ProfileId | null>(null)
+  // Na telefonie lista profili jest zwinięta do jednego paska
+  const phone = usePhone()
+  const [expanded, setExpanded] = useState(false)
+  const open = !phone || expanded
 
   useEffect(() => {
     heading.current?.focus()
@@ -75,9 +93,20 @@ export function StartDialog({ onChoose }: { onChoose: (id: ProfileId) => void })
 
         <div className="start-body">
           <h2 id={`${id}-heading`} ref={heading} tabIndex={-1}>
-            Jak się poruszasz?
+            {phone ? (
+              <button
+                type="button"
+                className="start-toggle"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+              >
+                Wybierz swój profil <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
+              </button>
+            ) : (
+              'Jak się poruszasz?'
+            )}
           </h2>
-          <fieldset className="mode-tiles">
+          <fieldset className="mode-tiles" hidden={!open}>
             <legend className="visually-hidden">Wybierz profil</legend>
             {MODE_ORDER.map((mode) => {
               const meta = MODE_META[mode]
@@ -104,7 +133,7 @@ export function StartDialog({ onChoose }: { onChoose: (id: ProfileId) => void })
             })}
           </fieldset>
 
-          <div className="start-actions">
+          <div className="start-actions" hidden={!open}>
             <button
               type="button"
               className="primary-button start-continue"

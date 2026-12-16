@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { demoApi, inBbox, isDemoData } from './demo'
 
-const DEMO_BBOX = '50.045,19.928,50.066,19.950'
+const DEMO_BBOX = '50.045,19.900,50.072,19.950'
 
 afterEach(() => vi.unstubAllGlobals())
 

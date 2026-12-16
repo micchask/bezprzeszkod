@@ -42,7 +42,7 @@ niepełne i rzadko potwierdzane. Brak informacji bywa traktowany jak „dostępn
 | Zgłoszenia użytkowników | bariery chwilowe | na bieżąco |
 | Dane przykładowe | parkingi OzN, wydarzenia | oznaczone w aplikacji |
 
-Obszar demo: Stare Miasto, Wawel, Kazimierz. Dane są zapisane w repo, aplikacja działa
+Obszar demo: od Miasteczka Studenckiego AGH przez kampus i Stare Miasto po Wawel i Kazimierz. Dane są zapisane w repo, aplikacja działa
 bez dostępu do zewnętrznych API (`make seed`). Szczegóły: [`docs/data-sources.md`](docs/data-sources.md).
 
 ## Wyniki
@@ -94,7 +94,7 @@ z miastem (zgłoszenia) i wykorzystanie danych miejskich do decyzji (dashboard, 
 
 ## Ograniczenia i dalsze prace
 
-- Obszar demo ograniczony do Starego Miasta, Wawelu i Kazimierza.
+- Obszar demo ograniczony do pasa od Miasteczka AGH po Kazimierz.
 - Parkingi OzN i wydarzenia – dane przykładowe.
 - Moderacja zgłoszeń bez logowania (tylko przez API).
 - Dalsze prace: paszport dostępności miejsca z danymi o drzwiach i progach, prowadzenie

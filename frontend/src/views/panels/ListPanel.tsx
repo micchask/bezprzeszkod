@@ -2,6 +2,7 @@
 import { isDemoData } from '../../api/demo'
 import { useApp, useAppData } from '../../app/context'
 import { visiblePlaces } from '../../app/layerData'
+import { MY_PLACES } from '../../app/myPlaces'
 import { fromPlace, type SelectedPlace } from '../../app/selectedPlace'
 import type { ListKind } from '../../app/state'
 import { eventWhen, useEvents } from '../../app/useEvents'
@@ -11,7 +12,9 @@ import { DataGapsSection } from '../../components/DataGapsSection'
 import { EmptyState, LoadingSkeleton, SoonTag } from '../../components/EmptyState'
 import { CalendarIcon } from '../../components/icons'
 import { InstitutionList } from '../../components/InstitutionList'
-import { placeKindLabel, placeLayer } from '../../components/placeCategories'
+import { showsOfficeAccess } from '../../components/officeAccess'
+import { PlaceIcon } from '../../components/PlaceAccessIcon'
+import { MY_PLACE_COLOR, placeKindLabel, placeLayer } from '../../components/placeCategories'
 import { PlaceList } from '../../components/PlaceList'
 
 export function ListPanel({ list }: { list: ListKind }) {
@@ -73,6 +76,44 @@ export function ListPanel({ list }: { list: ListKind }) {
         ) : (
           <LoadingSkeleton rows={4} />
         )}
+      </div>
+    )
+  }
+
+  if (list === 'mine') {
+    return (
+      <div className="list-panel">
+        <p className="list-note">
+          <SoonTag>przykłady</SoonTag> Informacje z deklaracji dostępności AGH, jeszcze
+          niesprawdzone w terenie.
+        </p>
+        <ul className="item-list">
+          {MY_PLACES.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                className="item"
+                onClick={() => {
+                  select({ kind: 'mine', id: p.id })
+                  dispatch({ type: 'focusMap', point: p.point })
+                }}
+              >
+                <span className="item-icon">
+                  <PlaceIcon
+                    kind="office"
+                    access={showsOfficeAccess(state.profile) ? 'yes' : null}
+                    color={MY_PLACE_COLOR}
+                  />
+                </span>
+                <span className="item-text">
+                  <span className="item-title">{p.name}</span>
+                  <span className="item-meta">{p.address}</span>
+                  <span className="item-meta">{p.entry}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     )
   }

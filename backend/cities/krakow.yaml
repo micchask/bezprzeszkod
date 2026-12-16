@@ -6,9 +6,9 @@ timezone: Europe/Warsaw
 
 # [south, west, north, east] w WGS84
 bbox: [49.97, 19.79, 50.13, 20.22]
-center: [50.0614, 19.9366]
-# Obszar demo: Stare Miasto, Wawel, Kazimierz (docs/demo-scenario.md)
-demo_bbox: [50.045, 19.928, 50.066, 19.950]
+center: [50.0630, 19.9270]
+# Obszar demo: od Miasteczka Studenckiego AGH przez kampus i Stare Miasto po Kazimierz
+demo_bbox: [50.045, 19.900, 50.072, 19.950]
 default_zoom: 13
 
 # Kolejność ma znaczenie: przy konfliktach wyżej = większe zaufanie bazowe

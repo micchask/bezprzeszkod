@@ -62,7 +62,7 @@ export function DashboardPage() {
       <header className="dashboard-header">
         <h2>Dashboard miasta</h2>
         <p className="meta">
-          Obszar demo: Stare Miasto, Wawel, Kazimierz · stan na{' '}
+          Obszar demo: od Miasteczka AGH po Kazimierz · stan na{' '}
           {new Date(stats.generated_at).toLocaleString('pl-PL')}
         </p>
       </header>

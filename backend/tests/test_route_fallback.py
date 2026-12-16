@@ -55,3 +55,26 @@ def test_too_far_from_reachable_point_is_still_no_route():
     g = _graph(steps_length=400)
     with pytest.raises(NoRouteError):
         plan_route(_request(1, 3, g), _build_city_graph(g))
+
+
+def test_origin_and_destination_both_behind_stairs():
+    # oba punkty na małych "wyspach" przy wejściach (jak AGH A-0 i C-4): między nimi 400 m chodnika
+    g = nx.MultiDiGraph()
+    offsets = {10: 0, 1: 5, 2: 25, 20: 225, 3: 425, 4: 445, 40: 450}
+    for node, metres in offsets.items():
+        g.add_node(node, x=LON0, y=LAT0 + metres * M_LAT)
+    for u, v, highway in (
+        (10, 1, "footway"),
+        (1, 2, "steps"),
+        (2, 20, "footway"),
+        (20, 3, "footway"),
+        (3, 4, "steps"),
+        (4, 40, "footway"),
+    ):
+        length = float(offsets[v] - offsets[u])
+        for a, b in ((u, v), (v, u)):
+            g.add_edge(a, b, length=length, highway=highway, surface="asphalt")
+    route = plan_route(_request(1, 4, g), _build_city_graph(g))
+    assert route.distance_m == pytest.approx(400, abs=1)
+    assert any("Trasa zaczyna się ok. 20 m od niego" in w for w in route.warnings)
+    assert any("Trasa kończy się ok. 20 m od celu" in w for w in route.warnings)

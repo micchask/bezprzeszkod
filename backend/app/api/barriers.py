@@ -1,3 +1,4 @@
+from collections import Counter
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
@@ -26,8 +27,23 @@ def limit_barriers(barriers: list[Barrier], limit: int) -> BarrierList:
     """
     reports = [b for b in barriers if b.type == BarrierType.REPORTED][:limit]
     others = [b for b in barriers if b.type != BarrierType.REPORTED]
-    kept = others[: max(0, limit - len(reports))]
+    kept = _share_between_types(others, max(0, limit - len(reports)))
     return BarrierList(barriers=kept + reports, truncated=len(kept) < len(others))
+
+
+def _share_between_types(barriers: list[Barrier], limit: int) -> list[Barrier]:
+    """Przycina do limitu po równo między typy; kolejność listy zostaje bez zmian.
+
+    Samo `barriers[:limit]` przy liście posortowanej wg typu zostawiało w dużym widoku
+    tylko schody - bruk i strome podejścia znikały z mapy.
+    """
+    seen: Counter[BarrierType] = Counter()
+    ranked = []
+    for index, barrier in enumerate(barriers):
+        ranked.append((seen[barrier.type], index))
+        seen[barrier.type] += 1
+    keep = {index for _, index in sorted(ranked)[:limit]}
+    return [b for i, b in enumerate(barriers) if i in keep]
 
 
 def _city(city_id: str) -> CityConfig:

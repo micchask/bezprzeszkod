@@ -11,6 +11,8 @@ export default defineConfig({
   optimizeDeps: { exclude: ['maplibre-gl'] },
   server: {
     proxy: { '/api': apiTarget },
+    // podglad w GitHub Codespaces (adres *.app.github.dev)
+    allowedHosts: ['.app.github.dev'],
     // Docker na Windows/WSL nie przekazuje zdarzeń zmian plików - wtedy odpytujemy dysk
     watch: { usePolling: process.env.VITE_USE_POLLING === 'true' },
   },

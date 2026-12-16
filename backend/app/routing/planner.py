@@ -34,6 +34,7 @@ from app.routing.profiles import (
     ROUGH_SURFACES,
     UNPAVED_SURFACES,
     RoutingProfile,
+    edge_cost,
     has_unknown_incline,
     has_unknown_kerb,
     incline_percent,
@@ -156,7 +157,45 @@ def _route_with_fallback(
                     "od niego, w najbliższym dostępnym miejscu."
                 )
                 return shortest_path(graph, alt, target, profile), alt, target, [warning]
+        both = _fallback_both_ends(city_graph, profile, origin, destination, stop_no)
+        if both:
+            return both
     raise NoRouteError
+
+
+def _fallback_both_ends(
+    city_graph: CityGraph,
+    profile,
+    origin: LatLon,
+    destination: LatLon,
+    stop_no: int | None,
+) -> tuple[list[int], int, int, list[str]] | None:
+    """Start i cel odcięte naraz (np. oba przy wejściach po schodach): oba przesuwamy
+    do najbliższych węzłów głównej, spójnej części sieci dostępnej dla profilu."""
+    graph = city_graph.graph
+    passable = nx.DiGraph(
+        (u, v) for u, v, e in graph.edges(data=True) if edge_cost(e, profile) is not None
+    )
+    main = max(nx.strongly_connected_components(passable), key=len, default=set())
+    if len(main) < 2:
+        return None
+    start, d_start = city_graph.nearest_node_among(origin.lat, origin.lon, main)
+    end, d_end = city_graph.nearest_node_among(destination.lat, destination.lon, main)
+    if start == end or max(d_start, d_end) > MAX_FALLBACK_M:
+        return None
+    where = (
+        "od celu, w najbliższym dostępnym miejscu."
+        if stop_no is None
+        else f"od przystanku {stop_no}, w najbliższym dostępnym miejscu."
+    )
+    warnings = [
+        "Z punktu startu nie ma wyjazdu bez przeszkód (schody, zbyt strome "
+        f"nachylenie albo wysoki krawężnik). Trasa zaczyna się ok. {round(d_start)} m "
+        "od niego, w najbliższym dostępnym miejscu.",
+        "Do wskazanego celu nie ma dojazdu bez przeszkód (schody, zbyt strome "
+        f"nachylenie albo wysoki krawężnik). Trasa kończy się ok. {round(d_end)} m {where}",
+    ]
+    return shortest_path(graph, start, end, profile), start, end, warnings
 
 
 @dataclass

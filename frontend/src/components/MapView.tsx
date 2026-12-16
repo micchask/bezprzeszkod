@@ -17,6 +17,7 @@ import { visibleLabels } from './declutter'
 import { DIFFICULTY_COLOR } from './difficulty'
 import { POPUP_RESIZE_EVENT } from './MapPopupCard'
 import {
+  MY_PLACE_COLOR,
   ACCESS_LEVELS,
   PLACE_KINDS,
   accessibilityOf,
@@ -25,6 +26,7 @@ import {
   placeIconSvg,
   placeKind,
 } from './placeCategories'
+import { officeAccess } from './officeAccess'
 import { institutionMarkerLabel, shortInstitutionName } from './institutionStyle'
 
 export type BaseMap = 'standard' | 'satellite'
@@ -122,6 +124,8 @@ interface Props {
   /** Widoczny obszar mapy "south,west,north,east" - po załadowaniu i po każdym przesunięciu */
   onBoundsChange?: (bbox: string) => void
   institutions: Institution[]
+  /** Czy pokazać ocenę dostępności na znacznikach urzędów (zależy od trybu) */
+  rateOffices?: boolean
   selectedInstitution: string | null
   /** Klik w znacznik instytucji */
   onInstitutionSelect: (id: string) => void
@@ -447,7 +451,9 @@ const INST_ICON_OFFSET: [number, number] = [
   PLACE_ICON_SIZE / 2 - (13.5 * PLACE_ICON_SIZE) / 34,
 ]
 
-function institutionMarker(inst: Institution): HTMLButtonElement {
+function institutionMarker(inst: Institution, rateOffices: boolean): HTMLButtonElement {
+  const office = inst.kind === 'urząd'
+  const access = !office ? institutionAccess(inst) : rateOffices ? officeAccess(inst) : null
   const el = document.createElement('button')
   el.type = 'button'
   el.className = 'inst-marker'
@@ -461,7 +467,7 @@ function institutionMarker(inst: Institution): HTMLButtonElement {
   dot.alt = ''
   dot.width = dot.height = PLACE_ICON_SIZE
   dot.src = `data:image/svg+xml;utf8,${encodeURIComponent(
-    placeIconSvg(institutionKind(inst), institutionAccess(inst), PLACE_ICON_SIZE),
+    placeIconSvg(institutionKind(inst), access, PLACE_ICON_SIZE),
   )}`
   const label = document.createElement('span')
   label.className = 'inst-marker-label'
@@ -492,6 +498,7 @@ export function MapView({
   onSegmentClick,
   onBoundsChange,
   institutions,
+  rateOffices = false,
   selectedInstitution,
   onInstitutionSelect,
   popup,
@@ -683,7 +690,9 @@ export function MapView({
         }
       }
       if (!picking.current && instance.getLayer(BARRIER_ICONS)) {
-        const layers = [REPORT_ICONS, BARRIER_ICONS].filter((id) => instance.getLayer(id))
+        const layers = [BARRIER_ICON_SELECTED, REPORT_ICONS, BARRIER_ICONS].filter((id) =>
+          instance.getLayer(id),
+        )
         const [barrier] = instance.queryRenderedFeatures(box, { layers })
         if (barrier) {
           onBarrier.current?.(String(barrier.properties.id))
@@ -705,7 +714,13 @@ export function MapView({
       // pod trasą i barierami - to tło informacyjne
       addGapLayers(instance)
       addPlaceLayers(instance)
-      for (const layer of [PLACE_CLUSTERS, PLACE_POINTS]) {
+      for (const layer of [
+        PLACE_CLUSTERS,
+        PLACE_POINTS,
+        BARRIER_ICONS,
+        BARRIER_ICON_SELECTED,
+        REPORT_ICONS,
+      ]) {
         instance.on('mouseenter', layer, () => {
           if (!picking.current) instance.getCanvas().style.cursor = 'pointer'
         })
@@ -1045,7 +1060,7 @@ export function MapView({
     const created = new Map<string, maplibregl.Marker>()
     for (const inst of institutions) {
       if (!inst.location) continue
-      const el = institutionMarker(inst)
+      const el = institutionMarker(inst, rateOffices)
       el.addEventListener('click', () => onSelect.current(inst.id))
       created.set(
         inst.id,
@@ -1057,13 +1072,13 @@ export function MapView({
     }
     institutionMarkers.current = created
     return () => created.forEach((marker) => marker.remove())
-  }, [institutions, mapReady])
+  }, [institutions, mapReady, rateOffices])
 
   useEffect(() => {
     institutionMarkers.current.forEach((marker, id) =>
       marker.getElement().setAttribute('aria-pressed', String(id === selectedInstitution)),
     )
-  }, [selectedInstitution, institutions, mapReady])
+  }, [selectedInstitution, institutions, mapReady, rateOffices])
 
   // Wyniki zapytania o rodzaj/cechę: punkt + nazwa; mapa obejmuje je wszystkie
   useEffect(() => {
@@ -1077,14 +1092,26 @@ export function MapView({
       el.tabIndex = -1
       el.title = result.label
       el.setAttribute('aria-label', `${result.label} – pokaż szczegóły`)
-      const dot = document.createElement('span')
-      dot.className = 'result-pin-dot'
+      // „Moje Miejsca” mają własną niebieską ikonę budynku zamiast kropki
+      const mine = result.id.startsWith('mine:')
+      const dot = document.createElement(mine ? 'img' : 'span')
+      dot.className = mine ? 'result-pin-dot result-pin-mine' : 'result-pin-dot'
+      if (dot instanceof HTMLImageElement) {
+        dot.alt = ''
+        dot.src = `data:image/svg+xml;utf8,${encodeURIComponent(
+          placeIconSvg('office', rateOffices ? 'yes' : null, PLACE_ICON_SIZE, MY_PLACE_COLOR),
+        )}`
+      }
       const label = document.createElement('span')
       label.className = 'result-pin-label'
       label.textContent = result.label
       el.append(dot, label)
       el.addEventListener('click', () => onResultPin.current?.(result))
-      return new maplibregl.Marker({ element: el, anchor: 'left', offset: [-6, 0] })
+      return new maplibregl.Marker({
+        element: el,
+        anchor: 'left',
+        offset: mine ? INST_ICON_OFFSET : [-6, 0],
+      })
         .setLngLat([result.point.lon, result.point.lat])
         .addTo(currentMap)
     })
@@ -1111,7 +1138,7 @@ export function MapView({
       currentMap.off('moveend', declutter)
       markers.forEach((m) => m.remove())
     }
-  }, [resultPins, mapReady])
+  }, [resultPins, mapReady, rateOffices])
 
   // Pinezka wybranego wyniku wyszukiwania (miejsca bez własnego znacznika na mapie)
   useEffect(() => {

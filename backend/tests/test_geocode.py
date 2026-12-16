@@ -59,7 +59,7 @@ def test_geocode_endpoint(client, monkeypatch):
     assert r.json()[0]["label"] == "Sukiennice"
     url, params, headers = calls[0]
     assert url.endswith("/api/")
-    assert params["bbox"] == "19.928,50.045,19.95,50.066"
+    assert params["bbox"] == "19.9,50.045,19.95,50.072"
     assert "HackYeah2026" in headers["User-Agent"]
 
     client.get("/api/geocode", params={"q": "Sukiennice "})

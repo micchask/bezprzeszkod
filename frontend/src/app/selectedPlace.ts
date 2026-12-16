@@ -5,12 +5,15 @@ import { isDemoData, type DemoPoi } from '../api/demo'
 import { ATTRIBUTE_LABEL, SOURCE_LABEL, VALUE_LABEL } from '../components/attributes'
 import { STATUS_LABEL } from '../components/dataStatus'
 import { formatKm } from '../components/format'
+import { officeAccess } from '../components/officeAccess'
+import { officeSummary, type OfficeSummary } from '../components/officeSummary'
 import {
   type Access,
   accessibilityOf,
   institutionAccess,
   placeKindLabel,
 } from '../components/placeCategories'
+import { MY_PLACES, type MyPlace } from './myPlaces'
 
 export type SelectedPlace =
   | { kind: 'institution'; id: string }
@@ -18,6 +21,8 @@ export type SelectedPlace =
   | { kind: 'place'; place: Place }
   /** Punkt z warstw ławek, przewijaków, parkingów (#89); `source: 'demo'` = dane przykładowe */
   | { kind: 'demo'; poi: DemoPoi }
+  /** Punkt z zakładki „Moje Miejsca” */
+  | { kind: 'mine'; id: string }
 
 export function fromSearchResult(result: SearchResult): SelectedPlace {
   return result.source === 'institution' && result.institution_id
@@ -56,6 +61,8 @@ export interface CardAttribute {
   /** Inne wartości z innych źródeł - konflikt pokazujemy wprost */
   alternatives: { value: string; source: string }[]
   note?: string | null
+  /** Urzędy: opis z deklaracji rozbity na listy */
+  summary?: OfficeSummary
 }
 
 export interface PlaceCard {
@@ -69,6 +76,8 @@ export interface PlaceCard {
   /** Dopowiedzenie do statusu, np. dla instytucji: ocena jest w deklaracji */
   accessNote: string | null
   attributes: CardAttribute[]
+  /** Urząd: bez skrótu cech nad „Dostępność” i z podpowiedzią o kontakcie */
+  office?: boolean
   /** Dane przykładowe - etykieta „dane przykładowe” */
   demo: boolean
   /** Np. punkt przybliżony (adres bez numeru budynku) */
@@ -79,6 +88,11 @@ const INSTITUTION_STATUS: Record<InstitutionAttribute['status'], CardAttribute['
   confirmed: { label: 'potwierdzone', badge: 'badge-verified' },
   confirmed_no_date: { label: 'bez daty weryfikacji', badge: 'badge-outdated' },
   unknown: { label: 'brak informacji', badge: 'badge-unverified' },
+}
+
+const OFFICE_STATUS: CardAttribute['status'] = {
+  label: 'zweryfikowane – deklaracja urzędu',
+  badge: 'badge-verified',
 }
 
 const DEMO_STATUS: CardAttribute['status'] = { label: 'dane przykładowe', badge: 'badge-demo-data' }
@@ -145,15 +159,19 @@ function placeCardOf(place: Place, extra: Partial<PlaceCard> = {}): PlaceCard {
 }
 
 function institutionCard(inst: Institution): PlaceCard {
+  const office = inst.kind === 'urząd'
   return {
+    office,
     id: `institution:${inst.id}`,
     title: inst.name,
     kind: inst.kind,
     subtitle: inst.address,
     point: inst.location?.point ?? null,
     // Opisy z deklaracji to wolny tekst - nie zgadujemy z nich „dostępne/niedostępne”
-    access: institutionAccess(inst),
-    accessNote: 'Ocena dla wózka nie jest jednoznaczna – szczegóły z deklaracji dostępności niżej.',
+    access: office ? officeAccess(inst) : institutionAccess(inst),
+    accessNote: office
+      ? null
+      : 'Ocena dla wózka nie jest jednoznaczna – szczegóły z deklaracji dostępności niżej.',
     attributes: (inst.attributes ?? []).map((a) => ({
       key: a.category,
       label: a.label,
@@ -161,7 +179,9 @@ function institutionCard(inst: Institution): PlaceCard {
       source: a.source,
       date: a.last_verified ?? null,
       confidence: a.confidence,
-      status: INSTITUTION_STATUS[a.status],
+      status: office && a.status !== 'unknown' ? OFFICE_STATUS : INSTITUTION_STATUS[a.status],
+      summary:
+        office && a.category === 'opis_dostepnosci' && a.value ? officeSummary(a.value) : undefined,
       alternatives: [],
       note: a.note ?? null,
     })),
@@ -198,6 +218,31 @@ function poiCard(poi: DemoPoi): PlaceCard {
   }
 }
 
+function myPlaceCard(p: MyPlace): PlaceCard {
+  return {
+    // ten sam układ co urząd: ocena zależna od trybu i podpowiedź o kontakcie
+    office: true,
+    id: p.id,
+    title: p.name,
+    kind: 'moje miejsce',
+    subtitle: p.address,
+    point: p.point,
+    access: 'yes', // każde z tych miejsc ma windę
+    accessNote: p.entry,
+    attributes: p.info.map(([label, value]) => ({
+      key: label,
+      label,
+      value,
+      source: p.source,
+      date: p.date,
+      confidence: null,
+      status: { label: 'z deklaracji dostępności', badge: 'badge-verified' },
+      alternatives: [],
+    })),
+    demo: false,
+  }
+}
+
 /** Karta miejsca z dowolnego źródła; null, gdy instytucji nie ma (jeszcze) w danych. */
 export function placeCard(selection: SelectedPlace, institutions: Institution[]): PlaceCard | null {
   switch (selection.kind) {
@@ -207,6 +252,10 @@ export function placeCard(selection: SelectedPlace, institutions: Institution[])
     }
     case 'place':
       return placeCardOf(selection.place)
+    case 'mine': {
+      const mine = MY_PLACES.find((p) => p.id === selection.id)
+      return mine ? myPlaceCard(mine) : null
+    }
     case 'demo':
       return poiCard(selection.poi)
     case 'search': {

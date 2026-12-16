@@ -6,16 +6,20 @@ informacji. Liczby poniżej pochodzą z działającej aplikacji (stan danych z 3
 
 ## Obszar i punkty
 
-Obszar demo (`demo_bbox` w `backend/cities/krakow.yaml`): Stare Miasto, Planty, Wawel, Stradom,
-Kazimierz – ok. 2,3 × 1,6 km. W tym obszarze OSM ma 329 odcinków schodów i 580 odcinków bruku.
+Obszar demo (`demo_bbox` w `backend/cities/krakow.yaml`): od Miasteczka Studenckiego AGH przez
+kampus i Stare Miasto po Wawel i Kazimierz.
 
-| Punkt | Opis | Współrzędne |
+| Punkt | Opis | Współrzędne (przybliżone) |
 |---|---|---|
-| A | Rynek Główny (Sukiennice) | 50.0617, 19.9373 |
-| B | Wawel (Dziedziniec Arkadowy) | 50.0541, 19.9355 |
-| C | Kazimierz (Plac Nowy) | 50.0516, 19.9447 |
+| A | AGH, pawilon A-0 | 50.0645, 19.9233 |
+| B | AGH, pawilon C-4 | 50.0658, 19.9202 |
+| C | Miasteczko Studenckie AGH | 50.0689, 19.9056 |
+| D | Rynek Główny (Sukiennice) | 50.0617, 19.9373 |
+| E | Wawel (Dziedziniec Arkadowy) | 50.0541, 19.9355 |
 
-Trasy A → B, B → C i A → C są dostępne jednym kliknięciem („Trasy demo” w panelu).
+Trasy A → B, C → A, A → D i D → E są dostępne jednym kliknięciem („Trasy demo” w panelu).
+Liczby w scenach poniżej dotyczą trasy D → E i poprzedniego snapshotu danych - po odświeżeniu
+trzeba je sprawdzić; sceny dla tras przy AGH są do uzupełnienia.
 
 ## Przed demo
 

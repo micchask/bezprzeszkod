@@ -3052,9 +3052,10 @@ main:focus {
   place-items: center;
   padding: 32px 16px;
   overflow-y: auto;
+  /* zdjęcie: public/krakow.jpg, przyciemnione dla kontrastu; bez pliku zostaje granatowe tło */
   background:
-    radial-gradient(1100px 600px at 0% -10%, rgb(58 118 222 / 55%) 0%, transparent 60%),
-    radial-gradient(900px 520px at 110% 110%, rgb(26 86 196 / 50%) 0%, transparent 55%),
+    linear-gradient(rgb(8 20 42 / 45%), rgb(8 20 42 / 60%)),
+    url('/krakow.jpg') center / cover no-repeat,
     linear-gradient(160deg, #081a36 0%, #0e2a52 55%, #10305e 100%);
   animation: fade-in 0.3s ease-out;
 }
@@ -4182,4 +4183,50 @@ a.browse-link {
   transform: translateX(-50%);
   border: 9px solid transparent;
   border-bottom: 13px solid #1a73e8;
+}
+
+/* ikona punktu z „Moich Miejsc” zamiast kropki wyniku */
+.result-pin .result-pin-mine {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.result-pin .result-pin-mine + .result-pin-label {
+  color: #1b57c4;
+}
+
+/* cień pod napisami na zdjęciu */
+.start-screen .start-hero {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 85%);
+}
+
+/* telefon: zwinięty wybór profilu */
+.start-toggle {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.start-screen .mode-tiles[hidden],
+.start-screen .start-actions[hidden] {
+  display: none;
+}
+
+/* telefon: zwinięty pasek bez pustego miejsca pod spodem */
+.start-body:has(.start-toggle[aria-expanded='false']) {
+  padding-bottom: 16px;
+  padding-top: 16px;
 }

@@ -1,0 +1,12 @@
+{
+  "name": "BezPrzeszkod",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Aplikacja", "onAutoForward": "openBrowser" }
+  },
+  "postStartCommand": "docker compose up --build -d && docker compose exec -T backend python -m app.seed && docker compose restart backend"
+}

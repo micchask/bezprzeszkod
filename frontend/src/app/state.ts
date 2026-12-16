@@ -33,7 +33,8 @@ export type BaseMap = 'standard' | 'satellite'
 /** Pełne listy (tekstowa alternatywa mapy) otwierane z „Pokaż więcej” w panelu „Dla Ciebie” */
 export const BASE_MAPS: BaseMap[] = ['standard', 'satellite']
 
-export type ListKind = 'places' | 'health' | 'barriers' | 'institutions' | 'events' | 'gaps'
+export type ListKind =
+  'places' | 'health' | 'barriers' | 'institutions' | 'events' | 'gaps' | 'mine'
 
 export type PanelState =
   | { kind: 'explore' } // „Dla Ciebie”

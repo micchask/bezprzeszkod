@@ -537,23 +537,34 @@ const KIND_SQUARE =
   '<rect x="1" y="1" width="25" height="25" rx="6" fill="COLOR" stroke="#fff" stroke-width="2"/>' +
   '<g transform="translate(5.1 5.1) scale(0.7)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">GLYPH</g>'
 
-function kindSquare(kind: PlaceKind): string {
-  return KIND_SQUARE.replace('COLOR', kindColor(kind)).replace('GLYPH', KIND_GLYPH[kind])
+function kindSquare(kind: PlaceKind, color?: string): string {
+  return KIND_SQUARE.replace('COLOR', color ?? kindColor(kind)).replace('GLYPH', KIND_GLYPH[kind])
 }
 
 /**
  * Znacznik miejsca: kwadrat z piktogramem rodzaju i mały kwadracik dostępności w rogu.
  * Kwadracik ma kolor i znak ikony dostępności, więc kolor nie jest jedynym nośnikiem.
  */
-export function placeIconSvg(kind: PlaceKind, access: Access, size = 34): string {
+export function placeIconSvg(
+  kind: PlaceKind,
+  access: Access | null,
+  size = 34,
+  color?: string,
+): string {
+  const open = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 34 34">`
+  // null = bez kwadracika dostępności (urzędy w trybie turysty i gościa)
+  if (!access) return `${open}${kindSquare(kind, color)}</svg>`
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 34 34">` +
-    kindSquare(kind) +
+    kindSquare(kind, color) +
     `<rect x="19" y="19" width="14" height="14" rx="3.5" fill="${ACCESS_COLOR[access]}" stroke="#fff" stroke-width="1.8"/>` +
     `<g transform="translate(20 20) scale(0.5)" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">` +
     `${ACCESS_GLYPH[access]}</g></svg>`
   )
 }
+
+/** Kolor ikon z zakładki „Moje Miejsca” */
+export const MY_PLACE_COLOR = '#1b57c4'
 
 /** Sam kwadrat rodzaju, bez kwadracika dostępności - do legendy. */
 export function kindIconSvg(kind: PlaceKind, size = 24): string {

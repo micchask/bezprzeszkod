@@ -141,3 +141,30 @@ def test_barrier_limit_never_drops_user_reports():
     assert [b.type for b in result.barriers].count(BarrierType.REPORTED) == 2
     assert len(result.barriers) == 5
     assert result.truncated
+
+
+def test_limit_keeps_every_barrier_type():
+    # w dużym widoku schodów jest więcej niż limit - nie mogą wypchnąć bruku i podejść
+    from app.api.barriers import limit_barriers
+    from app.models import Barrier, BarrierType, LatLon
+
+    def barrier(kind, i):
+        return Barrier(
+            id=f"{kind}:{i}",
+            type=kind,
+            description="x",
+            location=LatLon(lat=50.06, lon=19.93),
+            geometry=[LatLon(lat=50.06, lon=19.93)],
+            source="osm",
+            confidence=0.6,
+        )
+
+    barriers = [barrier(BarrierType.STAIRS, i) for i in range(20)]
+    barriers += [barrier(BarrierType.KERB, 0)]
+    barriers += [barrier(BarrierType.STEEP, i) for i in range(20)]
+    barriers += [barrier(BarrierType.ROUGH_SURFACE, i) for i in range(20)]
+    result = limit_barriers(barriers, limit=10)
+    assert [b.type for b in result.barriers].count(BarrierType.KERB) == 1
+    assert {b.type for b in result.barriers} == {b.type for b in barriers}
+    assert len(result.barriers) == 10
+    assert result.truncated

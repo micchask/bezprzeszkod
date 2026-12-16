@@ -1,8 +1,10 @@
 // Pełnoekranowa mapa + nakładki: kontrolki (Warstwy, Legenda), zgłoszenie, baner wskazywania punktu.
 // W nawigacji zamiast nakładek - widok w trakcie trasy (NavigationView).
+import { BarrierPopup } from '../components/BarrierPopup'
 import { useState } from 'react'
 import { useApp, useAppData } from '../app/context'
 import { openReport, useMapClick } from '../app/mapActions'
+import { MY_PLACE_PINS, MY_PLACES } from '../app/myPlaces'
 import { fromPlace, fromSearchResult, type SelectedPlace } from '../app/selectedPlace'
 import { useMapObjects } from '../app/useMapObjects'
 import { useNavigation } from '../app/useNavigation'
@@ -12,12 +14,13 @@ import { InstitutionPopup } from '../components/InstitutionPopup'
 import { Legend } from '../components/Legend'
 import { MapView, type MapPopup } from '../components/MapView'
 import { placeKindLabel } from '../components/placeCategories'
+import { showsOfficeAccess } from '../components/officeAccess'
 import { PlacePopup } from '../components/PlacePopup'
 import { ReportPopup } from '../components/ReportPopup'
 import { LayersDrawer } from './LayersDrawer'
 import { NavigationView } from './NavigationView'
 
-const KRAKOW_CENTER: [number, number] = [50.0575, 19.9385]
+const KRAKOW_CENTER: [number, number] = [50.063, 19.927]
 
 function usePopup(): MapPopup | null {
   const [{ mapSelection, selectedBarrier }, dispatch] = useApp()
@@ -61,8 +64,16 @@ function usePopup(): MapPopup | null {
       ),
     }
   }
-  // Zgłoszenie użytkownika kliknięte na mapie: głosowanie innych (#62)
-  const reported = mapSelection ? null : barriers.find((b) => b.id === selectedBarrier && b.report)
+  // Bariera kliknięta na mapie; zgłoszenie użytkownika dodatkowo z głosowaniem (#62)
+  const clicked = mapSelection ? undefined : barriers.find((b) => b.id === selectedBarrier)
+  if (clicked && !clicked.report) {
+    return {
+      key: clicked.id,
+      point: clicked.location,
+      render: () => <BarrierPopup key={clicked.id} barrier={clicked} />,
+    }
+  }
+  const reported = clicked
   if (reported) {
     return {
       key: reported.id,
@@ -113,9 +124,15 @@ export function MapArea() {
     dispatch({ type: 'openPanel', panel: { kind: 'place', place: selection } })
   }
 
+  // Punkty „Moich Miejsc” widać, gdy otwarta jest ich lista albo karta
+  const mine =
+    mapSelection?.kind === 'mine' ? MY_PLACES.find((p) => p.id === mapSelection.id) : undefined
+  const showMine = !!mine || (state.panel.kind === 'list' && state.panel.list === 'mine')
+
   return (
     <div className="map-wrap">
       <MapView
+        rateOffices={showsOfficeAccess(state.profile)}
         center={KRAKOW_CENTER}
         zoom={14}
         places={visible.places}
@@ -142,12 +159,18 @@ export function MapArea() {
         popup={navigating ? null : popup}
         onPopupClose={() => {
           dispatch({ type: 'selectOnMap', selection: null })
-          // okienko zgłoszenia (#62) zamyka się razem z zaznaczeniem bariery
-          if (selectedBarrier?.startsWith('report:')) dispatch({ type: 'selectBarrier', id: null })
+          // okienko bariery zamyka się razem z jej zaznaczeniem
+          if (selectedBarrier) dispatch({ type: 'selectBarrier', id: null })
         }}
         searchPin={mapSelection?.kind === 'search' ? mapSelection.result.point : null}
-        resultPins={state.resultSet?.results}
-        onResultPinClick={(result) => select(fromSearchResult(result))}
+        resultPins={state.resultSet?.results ?? (showMine ? MY_PLACE_PINS : undefined)}
+        onResultPinClick={(result) =>
+          select(
+            result.id.startsWith('mine:')
+              ? { kind: 'mine', id: result.id }
+              : fromSearchResult(result),
+          )
+        }
         onViewChange={(center) =>
           state.mapBbox && dispatch({ type: 'setMapView', bbox: state.mapBbox, center })
         }

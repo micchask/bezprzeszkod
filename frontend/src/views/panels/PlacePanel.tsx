@@ -9,6 +9,8 @@ import { SOURCE_LABEL } from '../../components/attributes'
 import { formatDate } from '../../components/format'
 import { EmptyState, LoadingSkeleton, SoonTag } from '../../components/EmptyState'
 import { AlertIcon, ImageIcon, PinIcon, RouteIcon } from '../../components/icons'
+import { OFFICE_ACCESS_LABEL, showsOfficeAccess } from '../../components/officeAccess'
+import { officeHours } from '../../components/officeHours'
 import { PlaceAccessIcon } from '../../components/PlaceAccessIcon'
 import { ACCESS_LABEL, placeGroup } from '../../components/placeCategories'
 
@@ -111,13 +113,15 @@ export function PlacePanel({ place: selection }: { place: SelectedPlace }) {
         </p>
       )}
 
-      <p className={`place-status place-status-${card.access}`}>
-        <PlaceAccessIcon access={card.access} size={24} />
-        <span>
-          <strong>{ACCESS_LABEL[card.access]}</strong>
-          {card.accessNote && <span className="place-status-note">{card.accessNote}</span>}
-        </span>
-      </p>
+      {(!card.office || showsOfficeAccess(state.profile)) && (
+        <p className={`place-status place-status-${card.access}`}>
+          <PlaceAccessIcon access={card.access} size={24} />
+          <span>
+            <strong>{(card.office ? OFFICE_ACCESS_LABEL : ACCESS_LABEL)[card.access]}</strong>
+            {card.accessNote && <span className="place-status-note">{card.accessNote}</span>}
+          </span>
+        </p>
+      )}
 
       <div className="place-actions">
         <button
@@ -178,7 +182,7 @@ export function PlacePanel({ place: selection }: { place: SelectedPlace }) {
         </button>
       </div>
 
-      {attributes.length > 0 && (
+      {!card.office && attributes.length > 0 && (
         <ul className="place-tags" aria-label="Najważniejsze cechy">
           {attributes.slice(0, 4).map((a) => (
             <li key={a.key} className="tag">
@@ -194,11 +198,13 @@ export function PlacePanel({ place: selection }: { place: SelectedPlace }) {
           <>
             <ul className="attributes place-passport">
               {attributes.map((a) => (
-                <PassportItem key={a.key} attribute={a} />
+                <PassportItem key={a.key} attribute={a} office={card.office} />
               ))}
             </ul>
             <p className="meta">
-              Cech, których nie ma na liście, nie znamy – to nie znaczy, że są dostępne.
+              {card.office
+                ? 'O pozostałych udogodnieniach brak danych – zapytaj telefonicznie lub sprawdź stronę obiektu.'
+                : 'Cech, których nie ma na liście, nie znamy – to nie znaczy, że są dostępne.'}
             </p>
           </>
         ) : (
@@ -211,6 +217,26 @@ export function PlacePanel({ place: selection }: { place: SelectedPlace }) {
           </p>
         )}
       </details>
+
+      {card.office && (
+        <details className="disclosure" open>
+          <summary>Godziny otwarcia</summary>
+          {officeHours(card.id).length ? (
+            <>
+              <ul>
+                {officeHours(card.id).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p className="meta">
+                BIP Kraków, sprawdzone 4.12.2026. Przed wizytą potwierdź: 12 616 5555.
+              </p>
+            </>
+          ) : (
+            <p className="meta">Brak danych – zapytaj telefonicznie lub sprawdź stronę obiektu.</p>
+          )}
+        </details>
+      )}
 
       <details className="disclosure">
         <summary>Źródła danych</summary>
@@ -243,19 +269,41 @@ export function PlacePanel({ place: selection }: { place: SelectedPlace }) {
   )
 }
 
-function PassportItem({ attribute: a }: { attribute: CardAttribute }) {
+function SummaryList({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null
+  return (
+    <>
+      <strong>{title}</strong>
+      <ul>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function PassportItem({ attribute: a, office }: { attribute: CardAttribute; office?: boolean }) {
   const conflict = a.alternatives.length > 0
   return (
     <li className={conflict ? 'attribute passport-item conflict' : 'attribute passport-item'}>
-      <span className="attribute-main">
-        {a.label}: <strong>{a.value}</strong>
-      </span>
+      {a.summary ? (
+        <div className="attribute-main">
+          <SummaryList title="Dostępne" items={a.summary.available} />
+          <SummaryList title="Uwaga przed wizytą" items={a.summary.missing} />
+          {!a.summary.available.length && !a.summary.missing.length && <strong>Brak danych</strong>}
+        </div>
+      ) : (
+        <span className="attribute-main">
+          {a.label}: <strong>{a.value}</strong>
+        </span>
+      )}
       <span className="attribute-meta">
         <span className={`badge ${a.status.badge}`}>{a.status.label}</span>
         <span className="meta">
           {a.source}
           {a.confidence != null && ` · pewność ${Math.round(a.confidence * 100)}%`}
-          {a.date ? ` · sprawdzone ${formatDate(a.date)}` : ' · bez daty weryfikacji'}
+          {a.date ? ` · sprawdzone ${formatDate(a.date)}` : !office && ' · bez daty weryfikacji'}
         </span>
       </span>
       {conflict && (
