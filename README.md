@@ -93,7 +93,6 @@ bez zewnętrznych API (`make seed`). Szczegóły: [`docs/data-sources.md`](docs/
 Dlatego łączymy OSM (sieć piesza), NMT GUGiK 1 m (spadki odcinków), BIP (obiekty) i zgłoszenia mieszkańców
 (bariery chwilowe) w jeden graf gotowy do wyznaczania tras.
 
-![Mapa miejsc, barier i zgłoszeń w aplikacji](docs/img/mapa-miejsca.jpg)
 
 ## Wyniki
 
