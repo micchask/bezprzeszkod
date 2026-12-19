@@ -106,6 +106,31 @@ Dlatego łączymy OSM (sieć piesza), NMT GUGiK 1 m (spadki odcinków), BIP (obi
 - Awaria źródła (np. Overpass) nie wyłącza aplikacji – działa na ostatnim snapshocie.
 - Dostępność samej aplikacji (WCAG 2.2 AA): axe bez błędów w 14 widokach, tryb jasny i ciemny;
   Lighthouse Accessibility 100/100.
+  
+## Pokaz aplikacji (wideo)
+
+**Wyznaczanie trasy Rynek → Wawel**
+
+
+
+https://github.com/user-attachments/assets/496947ff-3c2a-486c-9f96-ddff8d3139d4
+
+
+
+**Miejsca i zgłoszenia barier**
+
+
+
+https://github.com/user-attachments/assets/9b028f8a-8ee3-4c45-9890-d38b64bed935
+
+
+
+**Graf sieci pieszej z krawężnikami, nawierzchnią i spadkami**
+
+
+
+https://github.com/user-attachments/assets/4657ee2a-4962-43ca-87be-cc983944caa0
+
 
 ## Uruchomienie
 
@@ -138,9 +163,9 @@ Model biznesowy: [`docs/business-model.md`](docs/business-model.md) · bezpiecze
 [`docs/security-privacy.md`](docs/security-privacy.md) · utrzymanie danych:
 [`docs/data-operations.md`](docs/data-operations.md)
 
-## Zespół
 
-Michał ([@micchask](https://github.com/micchask), lider techniczny) ·
+
+Michał ([@micchask](https://github.com/micchask)) ·
 Antoni ([@Bleklajtnik](https://github.com/Bleklajtnik)) ·
 Paweł ([@PawelK123](https://github.com/PawelK123)) ·
 Gustaw ([@gustawito](https://github.com/gustawito)) ·
@@ -165,5 +190,5 @@ strollers. Map apps return the shortest path; we score every sidewalk segment by
 slope (from a 1 m elevation model) and surface. Main Square → Wawel: the shortest route has 2 stairways
 and 764 m of cobblestones, ours is 1.70 km with no stairs and 222 m of cobblestones.
 The step-free route takes 12 minutes longer and raises the route accessibility score from 36 to 70/100.
-Built at HackYeah 2026. 3rd place in section V at the 67th AGH Barbórka Student Research Conference (Dec 2026)
-and a talk in the student paper contest at the 11th Uni-Business Forum "Geodesy – Entrepreneurs – Students" (AGH, Dec 2026).
+Built at HackYeah 2026. 3rd place in section V at the 67th AGH Barbórka Student Research Conference (Dec 2026).
+and a talk in the student paper contest at the 11th Uni-Business Forum "Geodesy – Entrepreneurs – Students" (AGH, Dec 2026)
